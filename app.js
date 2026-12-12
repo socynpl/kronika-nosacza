@@ -151,7 +151,9 @@ function filterSort(list) {
   const q = state.q.trim().toLowerCase();
   let r = list;
   const nm = au => (au.n + " " + (au.rn || "")).toLowerCase();
-  if (q) r = r.filter(e => nm(e.au).includes(q) || e.t.toLowerCase().includes(q)
+  const tagQ = /^#[\wąćęłńóśźż]+$/.test(q) ? new RegExp(q + "(?![\\wąćęłńóśźż])", "i") : null;
+  if (tagQ) r = r.filter(e => tagQ.test(e.t) || e.cm.some(c => tagQ.test(c.t)));
+  else if (q) r = r.filter(e => nm(e.au).includes(q) || e.t.toLowerCase().includes(q)
       || e.cm.some(c => nm(c.au).includes(q) || c.t.toLowerCase().includes(q)));
   if (state.onlyImg) r = r.filter(e => e.img.length || e.cm.some(c => c.img.length));
   const by = { new: (a, b) => b.d.localeCompare(a.d), old: (a, b) => a.d.localeCompare(b.d),
@@ -220,7 +222,14 @@ function sidebar(r, yearList) {
     + (topAuthor ? `<div>najaktywniejszy <b>${esc(topAuthor[0])}</b></div>` : "");
   $("#top3").innerHTML = [...r].sort((a, b) => b.v - a.v).slice(0, 5)
     .map(e => `<a href="#wpis/${e.id}">+${e.v} · ${esc(e.au.n)} · ${esc(e.d.slice(0, 10))}</a>`).join("") || "–";
+  // powiazane tagi: inne tagi we wpisach z wybranego okresu (i aktualnych filtrow)
+  const tags = {};
+  r.forEach(e => new Set((e.t.match(/#[\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+/g) || []).map(t => t.slice(1).toLowerCase()))
+    .forEach(t => { if (t !== MAIN_TAG) tags[t] = (tags[t] || 0) + 1; }));
+  $("#reltags").innerHTML = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 20)
+    .map(([t, n]) => `<a href="#" data-tag="${esc(t)}" title="${n} wpisów w tym widoku">${esc(t)}<small>${n}</small></a>`).join(" ") || "–";
 }
+const MAIN_TAG = "konkursnanajbardziejgownianymemznosaczem";
 
 function months(list) {
   const n = {};
@@ -251,12 +260,13 @@ window.addEventListener("hashchange", () => { readHash(); render(); window.scrol
 
 /* ---------- zdarzenia ---------- */
 document.addEventListener("click", ev => {
-  const a = ev.target.closest("[data-year],[data-month],[data-page],[data-view],[data-open],[data-lb],.spoiler,.logo");
+  const a = ev.target.closest("[data-tag],[data-year],[data-month],[data-page],[data-view],[data-open],[data-lb],.spoiler,.logo");
   if (!a) return;
   if (a.classList.contains("spoiler")) { if (ev.target.closest(".sp-btn")) a.classList.add("open"); return; }
   if (a.dataset.lb !== undefined) { ev.preventDefault(); openLb(+a.dataset.lb); return; }
   ev.preventDefault();
-  if (a.dataset.year) go({ year: a.dataset.year, month: "", page: 1 });
+  if (a.dataset.tag) { const v = "#" + a.dataset.tag; $("#q").value = state.q === v ? "" : v; state.q = $("#q").value; go({ page: 1 }); }
+  else if (a.dataset.year) go({ year: a.dataset.year, month: "", page: 1 });
   else if (a.dataset.month) go({ month: a.dataset.month === state.month ? "" : a.dataset.month, page: 1 });
   else if (a.dataset.page) go({ page: +a.dataset.page });
   else if (a.dataset.view) go({ view: a.dataset.view, page: 1 });

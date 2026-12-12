@@ -99,6 +99,12 @@
                     display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   .tagbanner h1 { margin: 0; font-size: 20px; color: var(--h1); word-break: break-all; }
   .tagbanner .meta { color: var(--muted); }
+  .tagbanner .tagbg { background: #fff; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--rad) var(--rad) 0 0; overflow: hidden; line-height: 0; }
+  .tagbanner .tagbg img { width: 100%; height: auto; display: block; }
+  .tagbanner .tagbg + .box { border-top-left-radius: 0; border-top-right-radius: 0; }
+  .reltags { line-height: 1.7; overflow-wrap: anywhere; } .reltags a { margin-right: 4px; display: inline-block; }
+  .reltags a::before { content: "#"; color: var(--muted); }
+  .reltags small { color: var(--muted); font-size: 11px; margin-left: 1px; }
 
   /* --- uklad --- */
   .wrap { max-width: var(--maxw); margin: 12px auto 40px; padding: 0 12px; display: grid;
@@ -397,7 +403,7 @@
   </div>
 </header>
 
-<div class="tagbanner"><div class="box">
+<div class="tagbanner"><div class="tagbg"><img src="https://wykop.pl/cdn/7c4cda5db7d1493f05c7-4b44df189463bab1b45cced887282d0b/tag_background_konkursnanajbardziejgownianymemznosaczem_UT3IZR6MHMa2UU3qj2HC,w1260.jpg" alt="" onerror="this.parentNode.remove()"></div><div class="box">
   <h1>#konkursnanajbardziejgownianymemznosaczem</h1>
   <div class="meta" id="bannerMeta">wczytywanie…</div>
 </div></div>
@@ -406,6 +412,7 @@
   <main id="main"></main>
   <aside>
     <div class="box"><h3>Rok</h3><div class="bd years" id="years"></div></div>
+    <div class="box ext"><h3>Powiązane tagi</h3><div class="bd reltags" id="reltags"></div></div>
     <button type="button" id="more">filtry, sortowanie i statystyki ▾</button>
     <div class="box ext"><h3>Filtry</h3><div class="bd">
       Sortuj
@@ -451,7 +458,7 @@ function unlock(onOpen){
     if(document.getElementById("rem").checked)localStorage.setItem("kronikaKey",r);
     err.textContent="Wczytuję…";try{await go(k);}catch(x){err.textContent="Błąd: "+x.message;}};
 }
-window.NOSACZ_DATA = {}; const BUILD = "mxk9nc7l";
+window.NOSACZ_DATA = {}; const BUILD = "mxkbhznu";
 unlock(async () => {
   window.NOSACZ_LATA = await decJson("dane/lata.bin");
   await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "app.js?v=" + BUILD; s.onload = ok; s.onerror = fail; document.body.append(s); });
