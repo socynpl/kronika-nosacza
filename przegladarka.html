@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow"><script data-goatcounter="https://socynpl.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <meta charset="utf-8">
 <title>#konkursnanajbardziejgownianymemznosaczem – archiwum</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -436,7 +436,7 @@
 <div id="lb"><span class="x">×</span><span class="nav prev">‹</span><img alt=""><span class="nav next">›</span></div>
 
 <div id="lockbg"><form id="lock"><h1>Archiwum tagu – podaj hasło</h1><input type="password" id="pw" autocomplete="current-password" autofocus>
-<label><input type="checkbox" id="rem" checked> zapamiętaj na tym urządzeniu</label><button>Otwórz</button><div id="err"></div></form></div>
+<label><input type="checkbox" id="rem" checked> zapamiętaj na tym urządzeniu</label><button>Otwórz</button><div id="err"></div><p style="font-size:11px;color:#99a;margin:12px 0 0">Strona liczy anonimowe odwiedziny (GoatCounter), bez ciasteczek.</p></form></div>
 <script>
 const SALT="Adxu/wTRrbEKzklSC/EBqQ==",ITER=600000;let KEY;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -458,8 +458,9 @@ function unlock(onOpen){
     if(document.getElementById("rem").checked)localStorage.setItem("kronikaKey",r);
     err.textContent="Wczytuję…";try{await go(k);}catch(x){err.textContent="Błąd: "+x.message;}};
 }
-window.NOSACZ_DATA = {}; const BUILD = "mxkbxlf2";
-
+window.NOSACZ_DATA = {}; const BUILD = "mxkbzg7a";
+addEventListener("hashchange", () => { if (window.goatcounter && goatcounter.count)
+  goatcounter.count({ path: location.pathname + location.hash.replace(/&strona=\d+/, "") }); });
 unlock(async () => {
   window.NOSACZ_LATA = await decJson("dane/lata.bin");
   await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "app.js?v=" + BUILD; s.onload = ok; s.onerror = fail; document.body.append(s); });
