@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Kronika</title>
+<style>#lock{font:15px Arial,sans-serif;max-width:320px;margin:18vh auto;padding:24px;background:#fff;color:#2c3e50;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#lockbg{position:fixed;inset:0;background:#ecf0f1;z-index:50;overflow:auto}
+#lock h1{font-size:18px;margin:0 0 14px;color:#4383af}#lock input[type=password]{width:100%;box-sizing:border-box;padding:9px;font-size:16px;border:1px solid #ccd;border-radius:4px}
+#lock button{margin-top:12px;width:100%;padding:9px;background:#4383af;color:#fff;border:0;border-radius:4px;font-size:15px;cursor:pointer}
+#lock label{display:block;margin-top:10px;font-size:13px;color:#667}#err{color:#c0392b;font-size:13px;min-height:18px;margin-top:8px}
+body{background:#ecf0f1}details img{cursor:zoom-in}#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);overflow:auto;z-index:9;cursor:zoom-out;text-align:center}
+#ov img{max-width:min(100%,900px);margin:20px auto;display:block;border:0}</style></head><body>
+<div id="lockbg"><form id="lock"><h1>Kronika – podaj hasło</h1><input type="password" id="pw" autocomplete="current-password" autofocus>
+<label><input type="checkbox" id="rem" checked> zapamiętaj na tym urządzeniu</label><button>Otwórz</button><div id="err"></div></form></div><div id="app"></div>
+<script>
+const SALT="Adxu/wTRrbEKzklSC/EBqQ==",ITER=600000;let KEY;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(p){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]);
+return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(SALT),iterations:ITER,hash:"SHA-256"},k,{name:"AES-GCM",length:256},true,["decrypt"]);}
+async function dec(url){const r=await fetch(url);if(!r.ok)throw new Error(url+": "+r.status);const b=new Uint8Array(await r.arrayBuffer());
+return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12));}
+async function decJson(url){const s=new Blob([await dec(url)]).stream().pipeThrough(new DecompressionStream("gzip"));
+return JSON.parse(await new Response(s).text());}
+const raw=async k=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw",k))));
+function unlock(onOpen){
+  const go=async k=>{KEY=k;await onOpen();document.getElementById("lockbg").remove();};
+  const saved=sessionStorage.getItem("kronikaKey")||localStorage.getItem("kronikaKey");
+  if(saved)crypto.subtle.importKey("raw",b64(saved),"AES-GCM",true,["decrypt"]).then(go)
+    .catch(()=>{sessionStorage.removeItem("kronikaKey");localStorage.removeItem("kronikaKey");});
+  document.getElementById("lock").onsubmit=async e=>{e.preventDefault();const err=document.getElementById("err");err.textContent="Sprawdzam…";
+    let k;try{k=await derive(document.getElementById("pw").value);KEY=k;await dec("tresc.bin");}catch(x){err.textContent="Złe hasło.";return;}
+    const r=await raw(k);sessionStorage.setItem("kronikaKey",r);
+    if(document.getElementById("rem").checked)localStorage.setItem("kronikaKey",r);
+    err.textContent="Wczytuję…";try{await go(k);}catch(x){err.textContent="Błąd: "+x.message;}};
+}
+unlock(async()=>{const html=new TextDecoder().decode(await dec("tresc.bin"));
+document.title="Kronika #konkursnanajbardziejgownianymemznosaczem";document.getElementById("app").innerHTML=html;
+const url=async p=>URL.createObjectURL(new Blob([await dec(p)],{type:"image/jpeg"}));
+const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.src=await url(e.target.dataset.enc);}),{rootMargin:"400px"});
+document.querySelectorAll("img[data-enc]").forEach(i=>{io.observe(i);i.onclick=async()=>{const o=document.getElementById("ov");o.style.display="block";
+o.firstChild.src=i.dataset.full===i.dataset.enc&&i.src?i.src:await url(i.dataset.full);o.scrollTop=0;};});
+const o=document.createElement("div");o.id="ov";o.innerHTML="<img>";o.onclick=()=>{o.style.display="none";o.firstChild.removeAttribute("src");};document.body.append(o);
+addEventListener("keydown",e=>{if(e.key==="Escape")o.click();});
+if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();}});
+</script></body></html>
